@@ -1,43 +1,91 @@
-﻿# CalendarioFechaHora - Django + Nginx + PostgreSQL (QA/PROD)
+﻿# Plataforma Django Enterprise con Ambientes QA y Producción
 
-Este repo queda con una arquitectura de despliegue profesional separando QA y Produccion.
+Arquitectura profesional con separación de ambientes, Gunicorn, PostgreSQL y Nginx, orientada a despliegues reales en Linux.
 
-## Arquitectura
+## Descripción
 
-- `Dockerfile`: build unico para Django + Gunicorn.
-- `docker-compose.qa.yml`: stack QA (`django-qa`, `db-qa`, `nginx-qa`).
-- `docker-compose.prod.yml`: stack PROD (`django-prod`, `db-prod`, `nginx-prod`).
-- `nginx/qa.conf` y `nginx/prod.conf`: policies separadas por ambiente.
-- `.env.qa` y `.env.prod`: variables independientes.
+Este proyecto implementa dos stacks independientes (`qa` y `production`) con configuraciones diferenciadas para pruebas y operación.
 
-## Levantar QA
+## ¿Qué hace este proyecto?
+
+- Despliega Django con Gunicorn en contenedor.
+- Usa PostgreSQL dedicado por ambiente.
+- Aplica Nginx por ambiente con configuración separada.
+- Mantiene variables independientes en `.env.qa` y `.env.prod`.
+
+## Características Principales
+
+| Característica | Descripción |
+|---|---|
+| Ambientes separados | QA y PROD aislados a nivel compose/DB/Nginx |
+| WSGI productivo | Gunicorn para ejecución Django |
+| Configuración por entorno | Archivos `.env` y `conf` dedicados |
+| Escenario enterprise | Patrón estándar de despliegue Linux |
+
+## Stack Tecnológico
+
+- Django 5
+- Gunicorn
+- PostgreSQL 16
+- Nginx
+- Docker Compose
+
+## Instalación y Uso
+
+### Levantar QA
 
 ```bash
 docker compose --env-file .env.qa -f docker-compose.qa.yml up -d --build
 ```
 
-QA: `http://localhost:8087/health/`
+- Health QA: `http://localhost:8087/health/`
+- Ambiente QA: `http://localhost:8087/env/`
 
-## Levantar Produccion
+### Levantar Producción
 
 ```bash
 docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
 ```
 
-PROD: `http://localhost:8088/health/`
+- Health PROD: `http://localhost:8088/health/`
+- Ambiente PROD: `http://localhost:8088/env/`
 
-## Variables a cambiar
+## Variables de Entorno Clave
 
 - `DJANGO_SECRET_KEY`
 - `DJANGO_DEBUG`
 - `DJANGO_ALLOWED_HOSTS`
-- `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
-- `QA_PORT` y `PROD_PORT`
+- `POSTGRES_DB`
+- `POSTGRES_USER`
+- `POSTGRES_PASSWORD`
+- `QA_PORT` / `PROD_PORT`
 
-## Valor para perfil
+## Estructura del Proyecto
 
-- Separacion real de ambientes QA/PROD.
-- Patron enterprise de deployment en Linux con Nginx delante de Gunicorn.
+```text
+.
+├── Dockerfile
+├── docker-compose.qa.yml
+├── docker-compose.prod.yml
+├── .env.qa
+├── .env.prod
+├── app/
+│   ├── manage.py
+│   ├── requirements.txt
+│   └── calendario/
+│       ├── settings.py
+│       ├── urls.py
+│       └── wsgi.py
+└── nginx/
+    ├── qa.conf
+    └── prod.conf
+```
+
+## Casos de Uso
+
+- Apps internas con ciclo QA -> PROD.
+- Deploys con control de riesgos por ambiente.
+- Portafolio de arquitectura DevOps avanzada.
 
 ---
 
